@@ -7,6 +7,7 @@ import StashingStream from './StashingStream.jsx';
 import { ParsedElements } from './PageItem.jsx';
 import { isNumber, isListItemCharacter } from '../stringFunctions.jsx'
 import { sortByX } from '../pageItemFunctions.jsx'
+import combineText from './combineText.jsx';
 
 // Converts text items which have been grouped to a line (through TextItemLineGrouper) to a single LineItem doing inline transformations like 
 //'whitespace removal', bold/emphasis annotation, link-detection, etc..
@@ -141,28 +142,4 @@ class WordDetectionStream extends StashingStream {
             });
         });
     }
-}
-
-
-function combineText(textItems) {
-    var text = '';
-    var lastItem;
-    textItems.forEach(textItem => {
-        var textToAdd = textItem.text;
-        if (!text.endsWith(' ') && !textToAdd.startsWith(' ')) {
-            if (lastItem) {
-                const xDistance = textItem.x - lastItem.x - lastItem.width;
-                if (xDistance > 5) {
-                    text += ' ';
-                }
-            } else {
-                if (isListItemCharacter(textItem.text)) {
-                    textToAdd += ' ';
-                }
-            }
-        }
-        text += textToAdd;
-        lastItem = textItem;
-    });
-    return text;
 }
